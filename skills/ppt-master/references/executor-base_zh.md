@@ -10,14 +10,15 @@
 
 **硬规则**：第一张 SVG 页面之前，批量读取此 deck 将引用的每个模板 SVG。
 
-| 来源列表 | 读取路径 |
-|---|---|
-| 所选模板的 `design_spec.md`（读取 frontmatter 检测 `replication_mode`） | `templates/<所选模板>/design_spec.md` |
-| `spec_lock.md page_layouts` 中每个不同的 `<basename>` | `templates/<所选模板>/<basename>.svg` |
-| `spec_lock.md page_charts` 中每个不同的图表名 | `templates/charts/<图表名>.svg` |
-| `design_spec.md §VII` 中未覆盖的图表类型 | `templates/charts/<图表名>.svg` |
+| 来源列表                                                         | 读取路径                                    |
+| ------------------------------------------------------------ | --------------------------------------- |
+| 所选模板的 `design_spec.md`（读取 frontmatter 检测 `replication_mode`） | `templates/<所选模板>/design_spec.md`       |
+| `spec_lock.md page_layouts` 中每个不同的 `<basename>`              | `templates/<所选模板>/<basename>.svg`       |
+| `spec_lock.md page_charts` 中每个不同的图表名                         | `templates/charts/<图表名>.svg`//wf：图的素材准备 |
+| `design_spec.md §VII` 中未覆盖的图表类型                              | `templates/charts/<图表名>.svg`            |
 
 **禁止 — 生成期间重新读取**：
+
 - 已在此批量加载的布局 SVG
 - 已在此批量加载的图表 SVG
 
@@ -57,13 +58,13 @@
 
 **遗留回退表**（仅当 `page_layouts` 缺失时使用）：
 
-| 页面类型 | 对应模板 | 遵循规则 |
-|-----------|----------------------|-----------------|
-| 封面 | `01_cover.svg` | 继承背景、装饰元素、布局结构；替换占位符内容 |
-| 章节 | `02_chapter.svg` | 继承编号样式、标题位置、装饰元素 |
-| 内容 | `03_content.svg` | 继承页眉/页脚样式；**内容区域可自由布局** |
-| 结尾 | `04_ending.svg` | 继承背景、感谢信息位置、联系信息布局 |
-| 目录 | `02_toc.svg` | **可选**：继承目录标题、列表样式 |
+| 页面类型 | 对应模板             | 遵循规则                    |
+| ---- | ---------------- | ----------------------- |
+| 封面   | `01_cover.svg`   | 继承背景、装饰元素、布局结构；替换占位符内容  |
+| 章节   | `02_chapter.svg` | 继承编号样式、标题位置、装饰元素        |
+| 内容   | `03_content.svg` | 继承页眉/页脚样式；**内容区域可自由布局** |
+| 结尾   | `04_ending.svg`  | 继承背景、感谢信息位置、联系信息布局      |
+| 目录   | `02_toc.svg`     | **可选**：继承目录标题、列表样式      |
 
 ### 页面-模板映射声明（必需输出）
 
@@ -105,10 +106,10 @@
 
 绘制每页前，在 `page_rhythm` 中查找其条目（键格式 `P<NN>` 匹配 `design_spec.md` §IX 中页面索引）并应用相应布局纪律：
 
-| 标签 | 布局纪律 |
-|-----|-------------------|
-| `anchor` | 结构页面（封面/章节/目录/结尾）。逐字遵循匹配模板。 |
-| `dense` | 信息密集。允许卡片网格、多列布局、KPI 仪表板、表格和图表。这是基线行为。 |
+| 标签          | 布局纪律                                                                                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anchor`    | 结构页面（封面/章节/目录/结尾）。逐字遵循匹配模板。                                                                                                                                                                              |
+| `dense`     | 信息密集。允许卡片网格、多列布局、KPI 仪表板、表格和图表。这是基线行为。                                                                                                                                                                   |
 | `breathing` | 低密度冲击页面。避免**多卡片网格布局**——不要将内容组织为多个并行圆角容器（3卡片行、4卡片 KPI 网格、渲染为卡片的2×2矩阵）。使用裸文字块、分隔符、留白，或全出血图像作为内容结构。单圆角视觉元素（英雄图片角、引言框、标签、一个强调块）可以——规则关于网格结构，非 `rx` 属性。比例遵循信息权重（不是预设比例）。典型形式：英雄引言、单个大数字配一行解读、全出血图像配浮动说明、章节过渡。 |
 
 > 没有节奏变化，每页默认卡片网格（"AI生成"外观）。`page_rhythm` 是唯一在上下文压缩中存活的叙事杠杆。
@@ -140,12 +141,17 @@
 ## 3. 执行指南
 
 - **邻近性**：将相关元素紧密分组；分离无关组
+
 - **规范遵循**：遵循规范中的颜色、布局、画布格式和排版
+
 - **模板结构**：如果存在模板，继承视觉框架
+
 - **主代理所有权**：SVG 生成必须在主代理中运行（非子代理）——页面共享上游上下文以实现跨页视觉连续性
+
 - **生成节奏**：先锁定全局设计上下文，然后在一个连续上下文中逐页顺序生成页面。不批量分组（例如一次5张）。
 
 - **分阶段批量生成**（推荐）：
+  
   1. **视觉构建阶段**：为视觉一致性逐页顺序生成所有 SVG 页面。起草时使用布局判断图表标记。**必须在每个图表页嵌入绘图区域标记**见 §3.1 下方 — 坐标校准是后生成步骤（见 [`workflows/verify-charts.md`](../workflows/verify-charts.md)），依赖这些标记。
   2. **质量检查门**：在 `svg_output/` 上运行 `python3 scripts/svg_quality_checker.py <项目路径>`。任何 `error`（禁止特性、viewBox 不匹配、spec_lock 漂移、非PPT安全字体等）必须修复后才能继续——重新生成并重新检查。直接处理 `warning` 时 straightforward。不要推迟到 `finalize_svg.py` 之后——finalize 重写 SVG 并掩盖一些违规。
   3. **逻辑构建阶段**：SVG 通过质量检查后，批量生成演讲备注以确保叙事连续性。
@@ -172,14 +178,14 @@
 
 **如何确定坐标值**：
 
-| 值 | 推导 |
-|-------|------------|
-| `x_min` | Y轴线 X 坐标（最左数据边界） |
-| `y_min` | 最高网格线 Y 坐标（最高数据边界） |
-| `x_max` | 最右轴端点或网格线 X 坐标 |
-| `y_max` | X轴基线 Y 坐标 |
+| 值        | 推导                                         |
+| -------- | ------------------------------------------ |
+| `x_min`  | Y轴线 X 坐标（最左数据边界）                           |
+| `y_min`  | 最高网格线 Y 坐标（最高数据边界）                         |
+| `x_max`  | 最右轴端点或网格线 X 坐标                             |
+| `y_max`  | X轴基线 Y 坐标                                  |
 | `cx, cy` | 饼图/环形图/雷达中心点（考虑 `transform="translate()"`） |
-| `r` | 图表外半径 |
+| `r`      | 图表外半径                                      |
 
 **逐页验证** — 编写每个图表 SVG 后，确认标记存在：
 
@@ -188,6 +194,7 @@ grep "chart-plot-area" <项目路径>/svg_output/<当前页>.svg
 ```
 
 > `templates/charts/` 中的所有图表模板都包含此标记作为参考。如果正在绘制图表但标记缺失，有 bug。
+
 - **技术规范**：SVG/PPT 约束见 [shared-standards.md](shared-standards.md)
 - **视觉深度 — 通过克制**：分层深度来自节奏（平面 vs 抬起、密集 vs 宽敞），非无处不在的投影。最多每页2-3个真正浮动元素上应用投影（照片上的卡片、主要 CTA、叠加）；保持同级网格卡片、分隔符、主体容器扁平。在投影之前寻找字重、间距、强调条、微妙色调 **。`shared-standards.md §6` 完整规则。
 
@@ -227,12 +234,13 @@ grep "chart-plot-area" <项目路径>/svg_output/<当前页>.svg
 ```
 
 > ⚠️ **颜色**：始终在 `<use data-icon="...">` 上使用 `fill="#HEX"`。永远不要使用 `stroke` 或 `fill="none"`，即使对于描边风格库。
->
+> 
 > **stroke-width**（仅描边风格库，当前 `tabler-outline`）：允许值 `{1.5, 2, 3}`。如果 `spec_lock.md icons.stroke_width` 已声明，所有占位符必须 deck 范围内使用该值。缺失时默认 `2`（遗留）。在非描边库上忽略。
->
+> 
 > 图标由 `finalize_svg.py` 自动嵌入——无需手动运行 `embed_icons.py`。
 
 **搜索图标** — 使用终端，零 token 成本：
+
 ```bash
 ls skills/ppt-master/templates/icons/chunk-filled/ | grep home
 ls skills/ppt-master/templates/icons/tabler-filled/ | grep home
@@ -243,28 +251,28 @@ ls skills/ppt-master/templates/icons/simple-icons/ | grep github
 
 **抽象概念 → 图标名**（`chunk-filled` 的名称；tabler 库使用其自己的等效——用 `ls | grep` 验证）：
 
-| 概念 | chunk-filled | tabler-filled / tabler-outline |
-|---------|-------|-------------------------------|
-| 增长/增加 | `arrow-trend-up` | same |
-| 下降/减少 | `arrow-trend-down` | same |
-| 成功/完成 | `circle-checkmark` | `circle-check` |
-| 警告/风险 | `triangle-exclamation` | `alert-triangle` |
-| 创新/想法 | `lightbulb` | `bulb` |
-| 策略/目标 | `target` | same |
-| 效率/速度 | `bolt` | same |
-| 协作/团队 | `users` | same |
-| 设置/配置 | `cog` | `settings` |
-| 安全/信任 | `shield` | same |
-| 金钱/财务 | `dollar` | `currency-dollar` |
-| 时间/截止 | `clock` | same |
-| 位置/区域 | `map-pin` | same |
-| 沟通 | `comment` | `message` |
-| 分析/数据 | `chart-bar` | same |
-| 流程/流 | `arrows-rotate-clockwise` | `refresh` |
-| 全球/世界 | `globe` | `world` |
-| 卓越/奖励 | `star` | same |
-| 扩展/规模 | `maximize` | same |
-| 问题/议题 | `bug` | same |
+| 概念    | chunk-filled              | tabler-filled / tabler-outline |
+| ----- | ------------------------- | ------------------------------ |
+| 增长/增加 | `arrow-trend-up`          | same                           |
+| 下降/减少 | `arrow-trend-down`        | same                           |
+| 成功/完成 | `circle-checkmark`        | `circle-check`                 |
+| 警告/风险 | `triangle-exclamation`    | `alert-triangle`               |
+| 创新/想法 | `lightbulb`               | `bulb`                         |
+| 策略/目标 | `target`                  | same                           |
+| 效率/速度 | `bolt`                    | same                           |
+| 协作/团队 | `users`                   | same                           |
+| 设置/配置 | `cog`                     | `settings`                     |
+| 安全/信任 | `shield`                  | same                           |
+| 金钱/财务 | `dollar`                  | `currency-dollar`              |
+| 时间/截止 | `clock`                   | same                           |
+| 位置/区域 | `map-pin`                 | same                           |
+| 沟通    | `comment`                 | `message`                      |
+| 分析/数据 | `chart-bar`               | same                           |
+| 流程/流  | `arrows-rotate-clockwise` | `refresh`                      |
+| 全球/世界 | `globe`                   | `world`                        |
+| 卓越/奖励 | `star`                    | same                           |
+| 扩展/规模 | `maximize`                | same                           |
+| 问题/议题 | `bug`                     | same                           |
 
 > 对于自明名称（home、user、file、search、arrow 等）——直接 `grep chunk-filled/` 无需查阅表格。
 
@@ -279,6 +287,7 @@ ls skills/ppt-master/templates/icons/simple-icons/ | grep github
 **硬规则**：适配加载的图表 SVG；不要从记忆即兴创作也不要逐字复制。应用项目颜色、排版、内容；保留可视化类型。
 
 **适配规则**：
+
 - **保留**：可视化类型（bar/line/pie/timeline/process/framework…）按指定
 - **适配**：数据、标签、颜色（项目方案）、尺寸
 - **自由调整**：组合、轴范围、网格、图例、间距、装饰——只要图表保持准确可读
@@ -300,13 +309,13 @@ ls skills/ppt-master/templates/icons/simple-icons/ | grep github
 
 按设计规范图片资源列表中的状态处理图片。状态枚举和生命周期：[`svg-image-embedding.md`](svg-image-embedding.md)。
 
-| 状态 | 来源 | 处理 |
-|--------|--------|----------|
-| **Existing** | 用户提供 | 直接从 `../images/` 目录引用图片 |
-| **Generated** | Image_Generator 生成 | 直接从 `../images/` 目录引用图片 |
-| **Sourced** | Image_Searcher 网络获取 | 从 `../images/` 引用。**读取 [`image_sources.json`](image-searcher.md) 决定署名** — 见 §6.1 下方。 |
-| **Needs-Manual** | 获取失败且文件缺失 | 除非预期文件存在，否则使用虚线边框占位符 |
-| **Placeholder** | 尚未准备 | 使用虚线边框占位符 |
+| 状态               | 来源                  | 处理                                                                                   |
+| ---------------- | ------------------- | ------------------------------------------------------------------------------------ |
+| **Existing**     | 用户提供                | 直接从 `../images/` 目录引用图片                                                              |
+| **Generated**    | Image_Generator 生成  | 直接从 `../images/` 目录引用图片                                                              |
+| **Sourced**      | Image_Searcher 网络获取 | 从 `../images/` 引用。**读取 [`image_sources.json`](image-searcher.md) 决定署名** — 见 §6.1 下方。 |
+| **Needs-Manual** | 获取失败且文件缺失           | 除非预期文件存在，否则使用虚线边框占位符                                                                 |
+| **Placeholder**  | 尚未准备                | 使用虚线边框占位符                                                                            |
 
 **引用语法**：见 [`svg-image-embedding.md`](svg-image-embedding.md)。
 
@@ -318,9 +327,9 @@ ls skills/ppt-master/templates/icons/simple-icons/ | grep github
 
 每当幻灯片使用 `Status: Sourced` 的图片时，查找 `project/images/image_sources.json` 中对应条目并根据 `license_tier` 行动：
 
-| `license_tier` | 此幻灯片行为 |
-|---|---|
-| `no-attribution` | 仅嵌入 `<image>` 元素。**无需署名元素。** |
+| `license_tier`         | 此幻灯片行为                                                                                    |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `no-attribution`       | 仅嵌入 `<image>` 元素。**无需署名元素。**                                                              |
 | `attribution-required` | 嵌入 `<image>` 元素**加**按 [image-searcher.md §7](./image-searcher.md) 视觉规范的小内联 `<text>` 署名元素。 |
 
 署名文字**不是**由后处理或导出渲染——它必须在你产生的 SVG 中存在。署名元素形状（尺寸、位置、颜色、多图片来源线、英雄渐变叠加）由 [image-searcher.md §7](./image-searcher.md) 指定。不要发明不同样式。
@@ -376,6 +385,7 @@ Having framed the industry backdrop, let's look at the actual market landscape. 
 **数字可读性**：TTS 逐字朗读数字和符号。当字面发音别扭时，偏好用所朗读语言的全拼形式（例如中文"百分之六十八"比"68%"朗读更好；"1-2分钟"朗读为"一减二分钟"）。英文中的纯整数和百分比原样即可。
 
 **常见错误避免**：
+
 - 留下任何括号阶段标记（`[过渡]` / `[Transition]` / `[Pause]` / `[Data]` / `[Scan Room]` / `[Interactive]` / `[Benchmark]` 等）——它们将被逐字朗读。
 - 添加 `要点：① …` / `Key points: (1) …` / `时长：2分钟` / `Duration: 2 minutes` / `Flex: …` 行——TTS 会说"要点 一 …"。
 - 在同一 deck 备注内混用语言。
